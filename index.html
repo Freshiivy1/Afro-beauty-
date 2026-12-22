@@ -364,6 +364,52 @@ header.site.solid .brand img{height:clamp(48px,5vw,76px)}
 .prod h3 a:hover{color:var(--hibiscus)}
 @media (max-width:760px){.pdp-grid,.pdp-more{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Shop admin: opens after ten quick taps on the logo */
+.brand{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.adm{position:fixed;inset:0;z-index:65;background:var(--shea);display:flex;flex-direction:column;overflow:hidden}
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--ink);color:var(--shea)}
+.adm-top h2{font-size:1.35rem;color:var(--shea)}
+.adm-top button{background:none;border:0;color:inherit;font-size:1.3rem;min-width:44px;min-height:44px}
+.adm-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 60px}
+.adm-in-wrap{max-width:620px;margin:0 auto}
+.adm-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:12px}
+.adm-card h3{font-size:1.35rem}
+.adm-note{font-size:.86rem;color:var(--muted)}
+.adm-err{font-size:.9rem;color:#a11d1d;font-weight:600;min-height:1.2em}
+.adm-ok{font-size:.9rem;color:#17603a;font-weight:600}
+.adm label{display:grid;gap:6px;font-weight:600;font-size:.9rem}
+.adm-in{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 14px;font:inherit;font-size:1rem;color:var(--ink);width:100%}
+textarea.adm-in{resize:vertical;min-height:130px;line-height:1.5}
+.adm-tabs{display:flex;gap:8px;margin-bottom:14px}
+.adm-tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:11px 12px;font-weight:700;font-size:.92rem}
+.adm-tabs button[aria-pressed="true"]{background:var(--hibiscus);border-color:var(--hibiscus);color:#fff}
+.adm-chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.adm-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adm-tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.adm-tile b{display:block;font-family:var(--display);font-size:2rem;line-height:1.1}
+.adm-tile span{display:block;font-size:.82rem;line-height:1.35;color:var(--muted);margin-top:4px}
+.pdp-desc{white-space:pre-line}
+.adm-h{font-family:var(--body);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:22px 0 10px}
+.adm-bars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 10px 10px}
+.adm-bar{display:grid;gap:4px;justify-items:center;font-size:.72rem;color:var(--muted);text-align:center}
+.adm-bar i{display:block;width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--hibiscus);min-height:3px}
+.adm-bar b{color:var(--ink);font-size:.8rem}
+.adm-bar-col{height:90px;display:flex;align-items:flex-end;width:100%;justify-content:center}
+.adm-list{display:grid;gap:8px}
+.adm-row{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px;color:var(--ink)}
+.adm-row img,.adm-row .ph{width:54px;height:54px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.adm-row b{display:block;font-size:.92rem;line-height:1.3}
+.adm-row small{color:var(--muted)}
+.adm-row .amt{font-weight:700;white-space:nowrap}
+.adm-edited{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--hibiscus);margin-left:6px}
+.adm-photo{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;max-width:300px;margin:0 auto}
+.adm-photo img{width:100%;aspect-ratio:1;object-fit:contain}
+.adm-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.adm-link{background:none;border:0;padding:8px 4px;color:var(--hibiscus);font-weight:700;font-size:.9rem;text-decoration:underline}
+.adm-foot{display:flex;gap:16px;justify-content:center;margin-top:26px}
+.adm-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.adm .btn[disabled]{opacity:.6;pointer-events:none}
 </style>
 </head>
 <body>
@@ -594,12 +640,23 @@ header.site.solid .brand img{height:clamp(48px,5vw,76px)}
     <p class="note">We confirm stock and payment details when we reply.</p>
   </div>
 </aside>
+<div class="adm" id="adm" role="dialog" aria-modal="true" aria-labelledby="admTitle" hidden>
+  <div class="adm-top"><h2 id="admTitle">Shop admin</h2><button type="button" data-act="close" aria-label="Close admin">✕</button></div>
+  <div class="adm-body"><div class="adm-in-wrap" id="admBody"></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
 /* ---------- Edit these ---------- */
 const CONFIG = {
-  whatsapp: "",                        // digits only, e.g. 61412345678. Empty = customer picks the chat.
+  whatsapp: "61411090194",             // 0411 090 194. Orders and booking requests open a chat with this number.
+  /* Shop admin (tap the logo 10 times). The owner's edits and the bag counts are kept by Weblitverse. */
+  shop: {
+    id: "4f040fa1-f800-4933-b6b8-597c4c201157",
+    api: "https://lcbtgndjgfyingktpnra.supabase.co",
+    key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxjYnRnbmRqZ2Z5aW5na3RwbnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM1ODUwNDEsImV4cCI6MjEwOTE2MTA0MX0.SZTE92P_mjB-lgi_-9Q-Iym3CcgatFbb_JggjPl5suM",
+    hosts: ["allafrobeauty.com", "www.allafrobeauty.com"]   // bag and order counts are only kept on the real website
+  },
   phone: "+61 20 1234 5678",           // placeholder from the old site
   address: "123 Beauty Lane, Sydney NSW",
   freeShipOver: 75,
@@ -688,6 +745,25 @@ PRODUCTS.forEach((p,i) => {
   if(!p.n){ counters[p.c] = (counters[p.c]||0)+1; p.n = (p.c==="Essentials"?"Essential":p.c) + " No. " + String(counters[p.c]).padStart(2,"0"); }
 });
 
+/* ---------- The owner's edits (price, sale price, description, photo) sit on top of the list above ---------- */
+const SHOP = CONFIG.shop;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SHOP_IMG = SHOP.api + "/storage/v1/object/public/site-assets/shop/" + SHOP.id + "/";
+PRODUCTS.forEach(p => { p._p = p.p; p._was = p.was; p._sale = !!p.sale; p.img = ""; p.desc = ""; });
+function applyShop(list){
+  const m = {}; (Array.isArray(list) ? list : []).forEach(o => { if(o && o.k) m[o.k] = o; });
+  PRODUCTS.forEach(p => {
+    const o = m[p.f]; p.p = p._p; p.was = p._was; p.sale = p._sale; p.img = ""; p.desc = "";
+    if(!o) return;
+    const price = Number(o.p), was = Number(o.w);
+    if(o.p != null && price > 0){ p.p = price; p.was = o.w != null && was > price ? was : undefined; p.sale = !!p.was; }
+    if(typeof o.i === "string" && o.i.indexOf(SHOP_IMG) === 0) p.img = o.i;
+    if(typeof o.d === "string" && o.d.trim()) p.desc = o.d;
+  });
+}
+const imgSrc = p => p.img || "img/p/" + p.f + ".webp";
+try { applyShop(JSON.parse(localStorage.getItem("aab-shop") || "[]")); } catch(e){}
+
 /* Drawn product art. A real photo sits on top when the image host is reachable. */
 const TONES = [["#e8d8bf","#3a2028"],["#e4cfc0","#5b2436"],["#ddd6c2","#2f3a2c"],["#ecd9b8","#4a3320"],["#e6d2cf","#3b2540"]];
 function art(cat, i){
@@ -700,7 +776,7 @@ function art(cat, i){
   else s = `<rect x="88" y="56" width="24" height="18" rx="3" fill="${g}"/><rect x="72" y="72" width="56" height="100" rx="14" fill="${body}"/><rect x="82" y="100" width="36" height="40" rx="3" fill="${lab}"/>`;
   return `<svg viewBox="0 0 200 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="200" height="200" fill="${bg}"/><path d="M40 200V110a60 60 0 0 1 120 0v90z" fill="#fff" opacity=".35"/><ellipse cx="100" cy="176" rx="52" ry="7" fill="#000" opacity=".12"/>${s}<path d="M92 126h16M92 134h10" stroke="${g}" stroke-width="2"/></svg>`;
 }
-function photo(f, alt){ return `<img loading="lazy" alt="${alt||""}" src="img/p/${f}.webp" onerror="this.remove()">`; }
+function photo(p, alt){ return `<img loading="lazy" alt="${esc(alt||"")}" src="${esc(imgSrc(p))}" onerror="this.remove()">`; }
 
 /* Hero and story art */
 /* ---------- Product pages: what it is, benefits, how to use. Wording follows the product labels. ---------- */
@@ -741,13 +817,13 @@ function renderPdp(p){
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="#top">Home</a> / <a href="#shop" data-crumb="${p.g}">${p.g}</a> / <span>${p.n}</span></nav>
       <div class="pdp-grid">
-        <div class="pdp-photo">${p.tag?`<span class="badge${p.sale?" sale":""}">${p.sale?"Sale":p.tag}</span>`:""}<img src="img/p/${p.f}.webp" alt="${p.n}"></div>
+        <div class="pdp-photo">${p.tag||p.sale?`<span class="badge${p.sale?" sale":""}">${p.sale?"Sale":p.tag}</span>`:""}<img src="${esc(imgSrc(p))}" alt="${esc(p.n)}"></div>
         <div class="pdp-info">
           <p class="eyebrow">${p.c}</p>
           <h1>${p.n}</h1>
           ${p.stars?`<div class="stars" aria-label="Rated ${p.stars} out of 5">★★★★★</div>`:""}
           <div class="pdp-price">${money(p.p)}${p.was?`<s>${money(p.was)}</s>`:""}${d.size?`<span>${d.size}</span>`:""}</div>
-          <p class="pdp-desc">${d.d}</p>
+          <p class="pdp-desc">${p.desc ? esc(p.desc) : d.d}</p>
           <div class="pdp-buy">
             <span class="qty"><button type="button" id="pdpDec" aria-label="One less">−</button><span id="pdpQty">1</span><button type="button" id="pdpInc" aria-label="One more">+</button></span>
             <button class="btn-shop" type="button" id="pdpAdd" style="flex:1;max-width:320px">ADD TO BAG <span class="arrow"></span></button>
@@ -764,7 +840,7 @@ function renderPdp(p){
   let q = 1;
   $("pdpInc").onclick = () => { q++; $("pdpQty").textContent = q; };
   $("pdpDec").onclick = () => { q = Math.max(1,q-1); $("pdpQty").textContent = q; };
-  $("pdpAdd").onclick = () => { cart[p.id]=(cart[p.id]||0)+q; renderCart(); toast(q+" x "+p.n+" added to your bag"); };
+  $("pdpAdd").onclick = () => { cart[p.id]=(cart[p.id]||0)+q; renderCart(); toast(q+" x "+p.n+" added to your bag"); track("cart_add", p.f, q); };
   const c = $("pdp").querySelector("[data-crumb]"); c.onclick = () => setCat(c.dataset.crumb);
 }
 function route(){
@@ -790,7 +866,7 @@ function listed(){
 }
 function card(p){ return `
     <article class="prod">
-      <a class="plink" href="#${slug(p)}" aria-label="${p.n}: details"><div class="shot">${p.tag?`<span class="badge${p.sale?" sale":""}">${p.sale?"Sale":p.tag}</span>`:""}${photo(p.f,p.n)}</div></a>
+      <a class="plink" href="#${slug(p)}" aria-label="${p.n}: details"><div class="shot">${p.tag||p.sale?`<span class="badge${p.sale?" sale":""}">${p.sale?"Sale":p.tag}</span>`:""}${photo(p,p.n)}</div></a>
       <span class="cat">${p.c}</span>
       <h3><a href="#${slug(p)}">${p.n}</a></h3>
       ${p.stars?`<div class="stars" aria-label="Rated ${p.stars} out of 5">★★★★★</div>`:""}
@@ -835,7 +911,7 @@ function renderCart(){
   const t = totals();
   $("cartCount").textContent = t.qty;
   $("lines").innerHTML = t.items.length ? t.items.map(id => { const p = byId(id); return `
-    <div class="line"><div class="shot">${art(p.c, PRODUCTS.indexOf(p))}${photo(p.f,"")}</div>
+    <div class="line"><div class="shot">${art(p.c, PRODUCTS.indexOf(p))}${photo(p,"")}</div>
       <div><b>${p.n}</b><span class="note">${money(p.p)} each</span><br>
         <span class="qty"><button type="button" data-dec="${id}" aria-label="One less ${p.n}">−</button><span>${cart[id]}</span><button type="button" data-inc="${id}" aria-label="One more ${p.n}">+</button></span></div>
       <div><span class="amt">${money(p.p*cart[id])}</span><button class="rm" type="button" data-rm="${id}">Remove</button></div></div>`; }).join("")
@@ -857,8 +933,8 @@ let toastT; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.
 document.addEventListener("click", e => {
   const d = e.target.closest("[data-add],[data-inc],[data-dec],[data-rm],[data-copy]"); if(!d) return;
   const {add,inc,dec,rm,copy} = d.dataset;
-  if(add){ cart[add]=(cart[add]||0)+1; renderCart(); toast(byId(add).n + " added to your bag"); }
-  if(inc){ cart[inc]++; renderCart(); }
+  if(add){ cart[add]=(cart[add]||0)+1; renderCart(); toast(byId(add).n + " added to your bag"); track("cart_add", byId(add).f, 1); }
+  if(inc){ cart[inc]++; renderCart(); if(byId(inc)) track("cart_add", byId(inc).f, 1); }
   if(dec){ cart[dec]--; if(cart[dec]<1) delete cart[dec]; renderCart(); }
   if(rm){ delete cart[rm]; renderCart(); }
   if(copy) copyText($(copy).textContent);
@@ -869,6 +945,7 @@ $("closeCart").addEventListener("click", () => openCart(false));
 $("scrim").addEventListener("click", () => openCart(false));
 document.addEventListener("keydown", e => { if(e.key==="Escape") openCart(false); });
 $("orderCopy").addEventListener("click", () => copyText(orderText()));
+$("orderWa").addEventListener("click", () => track("order"));
 $("promoForm").addEventListener("submit", e => { e.preventDefault();
   const v = $("promo").value.trim().toUpperCase();
   if(v===CONFIG.promo.code){ promoOn = true; $("promo").value=""; renderCart(); }
@@ -900,7 +977,281 @@ rail.addEventListener("keydown", e => { if(e.key==="ArrowRight") step(1); if(e.k
 
 const onScroll = () => $("hdr").classList.toggle("scrolled", window.scrollY > 30); window.addEventListener("scroll", onScroll, {passive:true}); onScroll();
 $("searchBtn").addEventListener("click", () => { document.getElementById("shop").scrollIntoView(); setTimeout(() => $("search").focus(), 350); });
-renderShop(); renderCart(); route();
+/* ---------- Shop data, bag counts and the hidden admin ---------- */
+const SHOP_HEAD = { apikey: SHOP.key, Authorization: "Bearer " + SHOP.key, "content-type": "application/json" };
+async function rpc(fn, args){
+  const r = await fetch(SHOP.api + "/rest/v1/rpc/" + fn, { method:"POST", headers:SHOP_HEAD, body:JSON.stringify(args), keepalive:true });
+  if(!r.ok) throw new Error("network");
+  return r.status === 204 ? null : r.json();
+}
+function paint(){
+  $("bestRail").innerHTML = PRODUCTS.slice(0,8).map(card).join("");
+  renderShop(); renderCart();
+  const p = PRODUCTS.find(x => slug(x) === location.hash.slice(1));
+  if(p && document.getElementById("top").classList.contains("pdp-on")) renderPdp(p);
+}
+function loadShop(){
+  return rpc("shop_public", { p_site: SHOP.id }).then(list => {
+    const s = JSON.stringify(list || []); let prev = "[]";
+    try { prev = localStorage.getItem("aab-shop") || "[]"; localStorage.setItem("aab-shop", s); } catch(e){}
+    if(s !== prev){ applyShop(list); paint(); }
+  }).catch(() => {});
+}
+const adminToken = () => { try { return localStorage.getItem("aab-admin") || ""; } catch(e){ return ""; } };
+const setToken = t => { try { if(t) localStorage.setItem("aab-admin", t); else localStorage.removeItem("aab-admin"); } catch(e){} };
+function visitorId(){
+  try {
+    let v = localStorage.getItem("aab-vid") || "";
+    if(!/^[a-z0-9]{16}$/.test(v)){ v = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join(""); localStorage.setItem("aab-vid", v); }
+    return v;
+  } catch(e){ return ""; }
+}
+/* Counts an add to bag or an order sent to WhatsApp. A random id only: no names, no details. The owner's own taps are left out. */
+function track(kind, key, qty){
+  if(SHOP.hosts.indexOf(location.hostname) < 0 || adminToken()) return;
+  const v = visitorId(); if(!v) return;
+  rpc("shop_track", { p_site: SHOP.id, p_kind: kind, p_visitor: v, p_product: key || null, p_qty: qty || 1 }).catch(() => {});
+}
+
+const ADM_ERR = {
+  wrong: "That password is not right. Try again.",
+  locked: "Too many wrong tries. Wait 15 minutes, then try again.",
+  bad_code: "That setup code is not right. Check it and try again.",
+  code_expired: "This setup code has run out. Ask your web designer for a new one.",
+  weak: "Choose a password with at least 8 characters.",
+  already_set: "A password is already set. Close this and log in.",
+  not_set: "No password is set yet.",
+  no_shop: "The admin is not switched on for this shop yet.",
+  bad_price: "Enter a price between $0.01 and $9,999.99.",
+  too_long: "That description is too long. Keep it under 2,000 characters.",
+  too_big: "That photo is too large. Try a smaller one.",
+  bad_image: "That file is not a photo we can use. Choose a JPG or PNG.",
+  network: "Could not connect. Check your internet and try again."
+};
+const admMsg = e => ADM_ERR[e && e.message] || ADM_ERR[e] || "Something went wrong. Please try again.";
+const adm = { tab:"stats", range:"week", stats:null, q:"", edit:null };
+const admBody = () => $("admBody");
+const USERFIELD = `<input class="sr" type="text" name="username" autocomplete="username" value="All Afro Beauty admin" readonly tabindex="-1" aria-hidden="true">`;
+
+async function openAdmin(){
+  $("adm").hidden = false; document.body.style.overflow = "hidden"; openCart(false);
+  admBody().innerHTML = `<p class="adm-note">Loading…</p>`;
+  if(adminToken()) return admMain();
+  try {
+    const st = await rpc("shop_admin_state", { p_site: SHOP.id });
+    if(st && st.ready) admLogin(); else if(st && st.shop) admSetup(); else admBody().innerHTML = `<div class="adm-card"><h3>Not ready yet</h3><p class="adm-note">${ADM_ERR.no_shop}</p></div>`;
+  } catch(e){ admBody().innerHTML = `<div class="adm-card"><h3>No connection</h3><p class="adm-note">${ADM_ERR.network}</p><button class="btn btn-gold" type="button" data-act="retry">Try again</button></div>`; }
+}
+function closeAdmin(){ $("adm").hidden = true; document.body.style.overflow = ""; }
+function admLogin(note){
+  admBody().innerHTML = `<form class="adm-card" data-form="login" novalidate>
+    <h3>Log in</h3><p class="adm-note">${note || "Enter your admin password."}</p>${USERFIELD}
+    <label>Password<input class="adm-in" name="pw" type="password" autocomplete="current-password" required></label>
+    <p class="adm-err" role="alert"></p>
+    <button class="btn btn-gold btn-block" type="submit">Log in</button>
+    <p class="adm-note">Forgotten it? Ask your web designer to reset it.</p></form>`;
+  admBody().querySelector("[name=pw]").focus();
+}
+function admSetup(){
+  admBody().innerHTML = `<form class="adm-card" data-form="setup" novalidate>
+    <h3>Set up your admin</h3><p class="adm-note">Type the setup code your web designer gave you, then choose a password that only you know.</p>${USERFIELD}
+    <label>Setup code<input class="adm-in" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+    <label>New password<input class="adm-in" name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>Type it again<input class="adm-in" name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <p class="adm-err" role="alert"></p>
+    <button class="btn btn-gold btn-block" type="submit">Save password and open admin</button></form>`;
+  admBody().querySelector("[name=code]").focus();
+}
+function admMain(){
+  admBody().innerHTML = `<div class="adm-tabs"><button type="button" data-act="tab" data-tab="stats">Overview</button><button type="button" data-act="tab" data-tab="products">Products</button></div>
+    <div id="admPane"></div>
+    <div class="adm-foot"><button class="adm-link" type="button" data-act="pass">Change password</button><button class="adm-link" type="button" data-act="logout">Log out</button></div>`;
+  admTab(adm.tab);
+}
+function admTab(t){
+  adm.tab = t; adm.edit = null;
+  admBody().querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === t));
+  if(t === "stats"){ admStats(); admLoadStats(); } else admProducts();
+}
+function admAuthLost(){ setToken(""); admLogin("Please log in again."); }
+async function admLoadStats(){
+  try {
+    const s = await rpc("shop_admin_stats", { p_site: SHOP.id, p_token: adminToken() });
+    if(!s || !s.ok) return admAuthLost();
+    adm.stats = s; if(adm.tab === "stats" && !adm.edit && $("admPane")) admStats();
+  } catch(e){ if($("admPane") && adm.tab === "stats") $("admPane").innerHTML = `<div class="adm-card"><p class="adm-note">${ADM_ERR.network}</p><button class="btn btn-gold" type="button" data-act="refresh">Try again</button></div>`; }
+}
+const RANGES = [["today","Today"],["week","Last 7 days"],["month","Last 30 days"]];
+function admStats(){
+  const s = adm.stats;
+  if(!s){ $("admPane").innerHTML = `<p class="adm-note">Loading your numbers…</p>`; return; }
+  const r = s.ranges[adm.range] || {}, days = s.days || [], max = Math.max(1, ...days.map(d => d.visits));
+  const name = k => { const p = PRODUCTS.find(x => x.f === k); return p ? p.n : k; };
+  $("admPane").innerHTML = `
+    <div class="adm-chips">${RANGES.map(([k,l]) => `<button class="chip" type="button" data-act="range" data-range="${k}" aria-pressed="${k===adm.range}">${l}</button>`).join("")}</div>
+    <div class="adm-tiles">
+      <div class="adm-tile"><b>${r.visits||0}</b><span>Website visits</span></div>
+      <div class="adm-tile"><b>${r.cart_people||0}</b><span>People who added to their bag</span></div>
+      <div class="adm-tile"><b>${r.cart_items||0}</b><span>Items added to bags</span></div>
+      <div class="adm-tile"><b>${r.orders||0}</b><span>Orders sent to WhatsApp</span></div>
+    </div>
+    <h3 class="adm-h">Visits each day</h3>
+    <div class="adm-bars">${days.map(d => `<div class="adm-bar"><b>${d.visits}</b><div class="adm-bar-col"><i style="height:${Math.round(d.visits/max*100)}%"></i></div><span>${esc(d.d)}</span></div>`).join("")}</div>
+    <h3 class="adm-h">Most added to bags, last 30 days</h3>
+    ${(s.top||[]).length ? `<div class="adm-list">${s.top.map(t => `<div class="adm-row" style="grid-template-columns:1fr auto"><div><b>${esc(name(t.k))}</b><small>${t.people} ${t.people===1?"person":"people"}</small></div><span class="amt">${t.qty} added</span></div>`).join("")}</div>` : `<p class="adm-note">Nothing added to a bag yet. This fills in as customers shop.</p>`}
+    <div class="adm-foot"><button class="adm-link" type="button" data-act="refresh">Refresh numbers</button></div>`;
+}
+const admEdited = p => p.p !== p._p || p.was !== p._was || !!p.img || !!p.desc;
+function admProducts(){
+  $("admPane").innerHTML = `<label class="sr" for="admSearch">Search products</label><input class="adm-in" id="admSearch" type="search" placeholder="Search products" value="${esc(adm.q)}" style="margin-bottom:12px">
+    <p class="adm-note" style="margin-bottom:10px">Tap a product to change its photo, price or description.</p><div class="adm-list" id="admList"></div>`;
+  admList();
+}
+function admList(){
+  const q = adm.q.trim().toLowerCase(), a = PRODUCTS.filter(p => p.n.toLowerCase().includes(q));
+  $("admList").innerHTML = a.length ? a.map(p => `<button class="adm-row" type="button" data-act="edit" data-id="${p.id}"><img loading="lazy" alt="" src="${esc(imgSrc(p))}"><span><b>${esc(p.n)}${admEdited(p)?`<span class="adm-edited">Edited</span>`:""}</b><small>${esc(p.c)}</small></span><span class="amt">${money(p.p)}</span></button>`).join("") : `<p class="adm-note">No product matches that search.</p>`;
+}
+function admEdit(id){
+  const p = byId(id); if(!p) return; adm.edit = id;
+  const d = DETAILS[p.f] || {};
+  $("admPane").innerHTML = `<button class="adm-link" type="button" data-act="back">← All products</button>
+    <div class="adm-card" style="margin-top:8px">
+      <h3>${esc(p.n)}</h3>
+      <div class="adm-photo"><img id="admImg" alt="${esc(p.n)}" src="${esc(imgSrc(p))}"></div>
+      <div class="adm-actions"><label class="btn btn-ghost" style="cursor:pointer">Change photo<input type="file" id="admFile" accept="image/*" hidden></label>${p.img?`<button class="btn btn-ghost" type="button" data-act="orig">Use original photo</button>`:""}</div>
+      <p class="adm-note" id="admPhotoMsg" role="status" style="text-align:center">A square photo on a plain background looks best.</p>
+      <form data-form="save" novalidate style="display:grid;gap:12px">
+        <div class="adm-two">
+          <label>Price ($)<input class="adm-in" name="price" type="number" inputmode="decimal" step="0.01" min="0.01" max="9999.99" value="${p.p.toFixed(2)}" required></label>
+          <label>Was price ($)<input class="adm-in" name="was" type="number" inputmode="decimal" step="0.01" min="0" max="9999.99" value="${p.was?p.was.toFixed(2):""}" placeholder="Optional"></label>
+        </div>
+        <p class="adm-note">Fill in "Was price" only when the product is on sale. It shows crossed out next to the price.</p>
+        <label>Description<textarea class="adm-in" name="desc" maxlength="2000">${esc(p.desc || d.d || "")}</textarea></label>
+        <p class="adm-err" role="alert"></p>
+        <button class="btn btn-gold btn-block" type="submit">Save changes</button>
+      </form>
+    </div>`;
+  admBody().parentElement.scrollTop = 0;
+}
+function admPass(){
+  adm.edit = "pass";
+  $("admPane").innerHTML = `<button class="adm-link" type="button" data-act="backmain">← Back</button>
+    <form class="adm-card" data-form="pass" novalidate style="margin-top:8px"><h3>Change password</h3>${USERFIELD}
+      <label>Current password<input class="adm-in" name="old" type="password" autocomplete="current-password" required></label>
+      <label>New password<input class="adm-in" name="pw" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Type it again<input class="adm-in" name="pw2" type="password" autocomplete="new-password" minlength="8" required></label>
+      <p class="adm-err" role="alert"></p><button class="btn btn-gold btn-block" type="submit">Change password</button></form>`;
+}
+/* Phone photos are large: shrink to at most 1000px and save as JPEG before sending. */
+function shrinkPhoto(file){
+  return new Promise((done, fail) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        let max = 1000, q = .86, out = "";
+        for(let i = 0; i < 5; i++){
+          const s = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(im.naturalWidth * s)); c.height = Math.max(1, Math.round(im.naturalHeight * s));
+          const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+          out = c.toDataURL("image/jpeg", q);
+          if(out.length < 1000000) break;
+          max = Math.round(max * .8); q -= .08;
+        }
+        URL.revokeObjectURL(url); done(out);
+      } catch(e){ URL.revokeObjectURL(url); fail(new Error("bad_image")); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); fail(new Error("bad_image")); };
+    im.src = url;
+  });
+}
+async function admUpload(body){
+  let r;
+  try { r = await fetch(SHOP.api + "/functions/v1/shop-upload", { method:"POST", headers:SHOP_HEAD, body:JSON.stringify(Object.assign({ site: SHOP.id, token: adminToken() }, body)) }); }
+  catch(e){ throw new Error("network"); }
+  const j = await r.json().catch(() => ({}));
+  if(!j.ok) throw new Error(j.error || "server");
+  return j;
+}
+async function admPhoto(file, remove){
+  const p = byId(adm.edit), msg = $("admPhotoMsg"); if(!p) return;
+  msg.className = "adm-note"; msg.textContent = remove ? "Putting the original photo back…" : "Uploading your photo…";
+  try {
+    await admUpload(remove ? { key: p.f, remove: true } : { key: p.f, image: await shrinkPhoto(file) });
+    await loadShop();
+    if(adm.edit === p.id){ admEdit(p.id); $("admPhotoMsg").className = "adm-ok"; $("admPhotoMsg").textContent = remove ? "The original photo is back." : "Photo updated. It is live on your website now."; }
+  } catch(e){
+    if(e.message === "auth") return admAuthLost();
+    msg.className = "adm-err"; msg.textContent = admMsg(e);
+  }
+}
+$("adm").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if(!b) return;
+  const a = b.dataset.act;
+  if(a === "close") closeAdmin();
+  if(a === "retry") openAdmin();
+  if(a === "tab") admTab(b.dataset.tab);
+  if(a === "range"){ adm.range = b.dataset.range; admStats(); }
+  if(a === "refresh"){ adm.stats = null; admStats(); admLoadStats(); }
+  if(a === "edit") admEdit(b.dataset.id);
+  if(a === "back") admTab("products");
+  if(a === "backmain") admTab(adm.tab);
+  if(a === "pass") admPass();
+  if(a === "orig") admPhoto(null, true);
+  if(a === "logout"){ const t = adminToken(); setToken(""); adm.stats = null; rpc("shop_admin_logout", { p_token: t }).catch(() => {}); closeAdmin(); toast("Logged out"); }
+});
+$("adm").addEventListener("input", e => { if(e.target.id === "admSearch"){ adm.q = e.target.value; admList(); } });
+$("adm").addEventListener("change", e => { if(e.target.id === "admFile" && e.target.files && e.target.files[0]) admPhoto(e.target.files[0], false); });
+$("adm").addEventListener("submit", async e => {
+  const f = e.target.closest("[data-form]"); if(!f) return; e.preventDefault();
+  const kind = f.dataset.form, err = f.querySelector(".adm-err"), btn = f.querySelector("[type=submit]"), v = n => f.elements[n] ? f.elements[n].value : "";
+  const fail = m => { err.textContent = m; btn.disabled = false; };
+  err.textContent = ""; btn.disabled = true;
+  try {
+    if(kind === "login"){
+      if(!v("pw")) return fail("Enter your password.");
+      const r = await rpc("shop_admin_login", { p_site: SHOP.id, p_password: v("pw") });
+      if(!r.ok) return fail(admMsg(r.error));
+      setToken(r.token); admMain();
+    }
+    if(kind === "setup"){
+      if(!v("code").trim()) return fail("Enter your setup code.");
+      if(v("pw").length < 8) return fail(ADM_ERR.weak);
+      if(v("pw") !== v("pw2")) return fail("The two passwords do not match.");
+      const r = await rpc("shop_admin_setup", { p_site: SHOP.id, p_code: v("code"), p_password: v("pw") });
+      if(!r.ok) return fail(admMsg(r.error));
+      setToken(r.token); admMain(); toast("Password saved");
+    }
+    if(kind === "pass"){
+      if(v("pw").length < 8) return fail(ADM_ERR.weak);
+      if(v("pw") !== v("pw2")) return fail("The two new passwords do not match.");
+      const r = await rpc("shop_admin_change_password", { p_site: SHOP.id, p_token: adminToken(), p_old: v("old"), p_new: v("pw") });
+      if(r.error === "auth") return admAuthLost();
+      if(!r.ok) return fail(r.error === "wrong" ? "Your current password is not right." : admMsg(r.error));
+      admTab(adm.tab); toast("Password changed");
+    }
+    if(kind === "save"){
+      const p = byId(adm.edit), price = parseFloat(v("price")), wasRaw = v("was").trim(), was = wasRaw ? parseFloat(wasRaw) : null;
+      if(!p) return;
+      if(!(price >= 0.01 && price <= 9999.99)) return fail(ADM_ERR.bad_price);
+      if(was !== null && !(was > price)) return fail("The was price must be higher than the price. Leave it empty if the product is not on sale.");
+      const d = (DETAILS[p.f] || {}).d || "", text = v("desc").trim();
+      const r = await rpc("shop_admin_save", { p_site: SHOP.id, p_token: adminToken(), p_key: p.f, p_price: price, p_was: was, p_description: text && text !== d ? text : null });
+      if(r.error === "auth") return admAuthLost();
+      if(!r.ok) return fail(admMsg(r.error));
+      await loadShop(); admTab("products"); toast("Saved. It is live on your website now.");
+    }
+  } catch(e2){ fail(admMsg(e2)); }
+});
+/* Ten quick taps on the logo open the admin. */
+let logoTaps = [];
+document.addEventListener("click", e => {
+  if(!e.target.closest || !e.target.closest("a.brand")) return;
+  const now = Date.now(); logoTaps = logoTaps.filter(t => now - t < 8000); logoTaps.push(now);
+  if(logoTaps.length >= 10){ logoTaps = []; e.preventDefault(); openAdmin(); }
+}, true);
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("adm").hidden) closeAdmin(); });
+
+renderShop(); renderCart(); route(); loadShop();
 </script>
 </body>
 </html>
