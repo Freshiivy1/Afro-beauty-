@@ -635,6 +635,8 @@ textarea.adm-in{resize:vertical;min-height:130px;line-height:1.5}
     <div class="row" id="discRow" hidden><span>WELCOME20 (20% off)</span><span id="discT"></span></div>
     <div class="row"><span>Shipping</span><span id="shipT"></span></div>
     <div class="row total"><span>Total</span><span id="totT">$0.00</span></div>
+    <button class="btn btn-gold btn-block" type="button" id="payCard" hidden>Pay by card</button>
+    <p class="note" id="payMsg" role="alert" hidden></p>
     <a class="btn btn-primary btn-block" id="orderWa" target="_blank" rel="noopener">Send order on WhatsApp</a>
     <button class="btn btn-ghost btn-block" type="button" id="orderCopy">Copy order details</button>
     <p class="note">We confirm stock and payment details when we reply.</p>
@@ -946,6 +948,43 @@ $("scrim").addEventListener("click", () => openCart(false));
 document.addEventListener("keydown", e => { if(e.key==="Escape") openCart(false); });
 $("orderCopy").addEventListener("click", () => copyText(orderText()));
 $("orderWa").addEventListener("click", () => track("order"));
+
+/* ---------- Pay by card (Stripe). Prices are checked again on the server in the shop-checkout function. ----------
+   The button shows by itself once live payments are on. In test mode it only shows at allafrobeauty.com/?testpay=1 */
+const PAY_Q = new URLSearchParams(location.search);
+async function payCall(body){
+  const r = await fetch(CONFIG.shop.api + "/functions/v1/shop-checkout", { method:"POST", headers:{ apikey:CONFIG.shop.key, Authorization:"Bearer " + CONFIG.shop.key, "content-type":"application/json" }, body:JSON.stringify(body) });
+  return r.json();
+}
+function payNote(m){ $("payMsg").textContent = m; $("payMsg").hidden = !m; }
+const payReset = () => { $("payCard").disabled = false; $("payCard").textContent = $("payCard").dataset.label || "Pay by card"; };
+$("payCard").addEventListener("click", async () => {
+  const t = totals(); if(!t.items.length) return;
+  payNote(""); $("payCard").disabled = true; $("payCard").textContent = "Opening secure checkout…";
+  try {
+    const r = await payCall({ action:"pay", items:t.items.map(id => ({ k:byId(id).f, q:cart[id] })), promo:promoOn, total:Math.round(t.total*100) });
+    if(r.ok && /^https:\/\/checkout\.stripe\.com\//.test(r.url)){ track("order"); location.href = r.url; return; }
+    if(r.error === "price_changed"){ await loadShop(); payNote("Prices have just been updated. Check your total, then try again."); }
+    else payNote("Card payment is not available right now. You can send your order on WhatsApp instead.");
+  } catch(e){ payNote("We could not open the card payment page. Check your connection and try again."); }
+  payReset();
+});
+window.addEventListener("pageshow", e => { if(e.persisted) payReset(); });
+async function initPay(){
+  const paid = PAY_Q.get("paid");
+  if(paid || PAY_Q.has("bag")) history.replaceState(null, "", location.pathname + (PAY_Q.has("testpay") ? "?testpay=1" : "") + location.hash);
+  if(PAY_Q.has("bag")) openCart(true);
+  if(paid) payCall({ action:"check", session:paid }).then(r => {
+    if(r.ok && r.paid){ cart = {}; promoOn = false; renderCart(); openCart(true); $("lines").innerHTML = '<p class="cart-empty"><b>Thank you, your payment went through.</b><br>We will get your order ready to send.</p>'; }
+    else toast("We could not confirm the payment. Message us before paying again.");
+  }).catch(() => toast("We could not confirm the payment. Message us before paying again."));
+  try {
+    const s = await payCall({ action:"status" });
+    if(s.mode === "live" || (s.mode === "test" && PAY_Q.has("testpay"))){
+      $("payCard").dataset.label = s.mode === "test" ? "Pay by card (TEST)" : "Pay by card"; payReset(); $("payCard").hidden = false;
+    }
+  } catch(e){}
+}
 $("promoForm").addEventListener("submit", e => { e.preventDefault();
   const v = $("promo").value.trim().toUpperCase();
   if(v===CONFIG.promo.code){ promoOn = true; $("promo").value=""; renderCart(); }
@@ -1251,7 +1290,7 @@ document.addEventListener("click", e => {
 }, true);
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !$("adm").hidden) closeAdmin(); });
 
-renderShop(); renderCart(); route(); loadShop();
+renderShop(); renderCart(); route(); loadShop(); initPay();
 </script>
 </body>
 </html>
